@@ -49,6 +49,7 @@ Revenus de 2046, nous avons rapporté six souvenirs du futur, et ils s’effacen
 │   ├── catalogue.mjs           Lit le catalogue hors navigateur
 │   ├── cartels.mjs             Exporte les textes des cartels
 │   └── generer_voix.py         Régénère les narrations
+├── .github/workflows/pages.yml Déploiement GitHub Pages
 ├── tests/                      Tests automatiques (node:test)
 ├── package.json                Scripts npm
 └── vercel.json                 Configuration de déploiement
@@ -111,6 +112,12 @@ Pour vérifier seulement la synchronisation de la page autonome :
 ```sh
 npm run check
 ```
+
+## Déploiement sur GitHub Pages
+
+Le workflow `.github/workflows/pages.yml` lance les tests puis publie `musee-2046/` sur GitHub Pages à chaque push sur `main`. Pour l’activer une fois : dans le dépôt, **Settings → Pages → Source : GitHub Actions**.
+
+Le site est alors servi sur `https://<compte>.github.io/<dépôt>/`.
 
 ## Déploiement sur Vercel
 

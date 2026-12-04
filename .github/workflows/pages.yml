@@ -1,0 +1,48 @@
+# Publie le musée sur GitHub Pages après les tests, à chaque push sur main.
+name: Déploiement GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tests
+        run: npm test
+
+      - name: Préparer le site
+        run: |
+          cp -r musee-2046 _site
+          # Le site est servi sous /<dépôt>/ : le lien de la page 404 doit y ramener.
+          sed -i 's#href="/"#href="/${{ github.event.repository.name }}/"#' _site/404.html
+          rm -f _site/LISEZMOI.md _site/audio/ENREGISTREMENT.md
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
