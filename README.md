@@ -13,7 +13,7 @@ Revenus de 2046, nous avons rapporté six souvenirs du futur, et ils s’effacen
 - **Mémoire qui s’efface** : la stabilité des souvenirs baisse pendant la visite ; archiver une pièce la consolide.
 - **Palais 3D** : architecture et sculptures générées par géométrie procédurale (Three.js), déplacement au clavier, à la souris ou au toucher. L’aile du futur s’illumine à mesure que ses souvenirs sont archivés.
 - **Cartels sourcés** : chaque pièce documentée cite ses références ; les limites connues des sources sont affichées.
-- **Narration audio** : versions courtes et complètes, récits en français et en arabe, transcription à l’écran.
+- **Narration audio** (voix générées avec Google Gemini) : versions courtes et complètes, récits en français et en arabe, transcription à l’écran.
 - **Mur participatif** : le visiteur grave son propre souvenir du futur.
 - **Accessibilité** : contraste élevé, mode dyslexie, quatre tailles de texte, réduction des animations, mode éco-frugal, navigation au clavier, dialogues accessibles, annonces pour lecteurs d’écran.
 - **Hors ligne** : la page autonome contient tout le musée dans un seul fichier.
@@ -91,7 +91,7 @@ python tools/generer_voix.py
 npm run build
 ```
 
-Les voix sont produites par un outil non officiel qui utilise le service de synthèse de Microsoft : vérifiez les droits d’usage avant toute diffusion publique, ou remplacez-les par des enregistrements humains.
+Les narrations du musée ont été générées avec Google Gemini ; vérifiez ses conditions d’utilisation avant toute diffusion commerciale. Le script `tools/generer_voix.py`, lui, utilise `edge-tts`, un outil non officiel qui passe par le service de synthèse de Microsoft : vérifiez aussi ses droits d’usage, ou remplacez les voix par des enregistrements humains.
 
 ## Tests
 
@@ -158,4 +158,5 @@ Projet réalisé pendant La Nuit de l’Info 2026, 20ᵉ édition, par :
 Crédits :
 
 - Three.js © 2010–2024 three.js authors, licence MIT (`musee-2046/vendor/LICENSE`).
+- Narrations : voix de synthèse générées avec Google Gemini.
 - Les sources de chaque cartel sont listées dans `musee-2046/sources.js` et affichées dans le musée.

@@ -1,6 +1,6 @@
 # Textes des narrations
 
-Les 24 narrations de Mnémo (`jwst.mp3`, `jwst-complet.mp3`…) sont des voix de synthèse (`tools/generer_voix.py`). Ce guide sert si vous les remplacez par des voix humaines : MP3 mono ou M4A, sans musique, environ 0,3 s de silence au début et à la fin, niveau homogène (environ -16 LUFS).
+Les 24 narrations de Mnémo (`jwst.mp3`, `jwst-complet.mp3`…) sont des voix de synthèse générées avec Google Gemini (le script `tools/generer_voix.py` permet aussi de les régénérer). Ce guide sert si vous les remplacez par des voix humaines : MP3 mono ou M4A, sans musique, environ 0,3 s de silence au début et à la fin, niveau homogène (environ -16 LUFS).
 
 Déposez les fichiers dans ce dossier, déclarez-les dans `manifest.js` (`jwst: 'audio/jwst.mp3'`), puis lancez `node tools/build.mjs`.
 
