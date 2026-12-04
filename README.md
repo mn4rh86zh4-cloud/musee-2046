@@ -11,7 +11,7 @@ Revenus de 2046, nous avons rapporté six souvenirs du futur, et ils s’effacen
 - **Collections insolites** : un cabinet des curiosités filtrable (passé, futur, salle).
 - **Expositions permanente et éphémère** : faits sourcés d’un côté, souvenirs fictifs de 2046 de l’autre, clairement signalés comme tels.
 - **Mémoire qui s’efface** : la stabilité des souvenirs baisse pendant la visite ; archiver une pièce la consolide.
-- **Palais 3D** : architecture et sculptures générées par géométrie procédurale (Three.js), déplacement au clavier, à la souris ou au toucher.
+- **Palais 3D** : architecture et sculptures générées par géométrie procédurale (Three.js), déplacement au clavier, à la souris ou au toucher. L’aile du futur s’illumine à mesure que ses souvenirs sont archivés.
 - **Cartels sourcés** : chaque pièce documentée cite ses références ; les limites connues des sources sont affichées.
 - **Narration audio** : versions courtes et complètes, récits en français et en arabe, transcription à l’écran.
 - **Mur participatif** : le visiteur grave son propre souvenir du futur.
@@ -38,6 +38,7 @@ Revenus de 2046, nous avons rapporté six souvenirs du futur, et ils s’effacen
 │   ├── audio.js                Narration, carillon et ambiance
 │   ├── sources.js              Références de chaque cartel
 │   ├── palais.webp             Illustration de l’entrée
+│   ├── 404.html                Page « salle introuvable »
 │   ├── audio/                  Narrations MP3 et manifeste
 │   ├── vendor/                 Three.js 0.170.0 et sa licence
 │   └── LISEZMOI.md             Guide de visite détaillé
@@ -49,7 +50,8 @@ Revenus de 2046, nous avons rapporté six souvenirs du futur, et ils s’effacen
 │   ├── cartels.mjs             Exporte les textes des cartels
 │   └── generer_voix.py         Régénère les narrations
 ├── tests/                      Tests automatiques (node:test)
-└── package.json                Scripts npm
+├── package.json                Scripts npm
+└── vercel.json                 Configuration de déploiement
 ```
 
 ## Installation et lancement
@@ -96,19 +98,32 @@ Les voix sont produites par un outil non officiel qui utilise le service de synt
 npm test
 ```
 
-Les 14 tests vérifient :
+Les 15 tests vérifient :
 
 - le catalogue : identifiants uniques, salles existantes, dates comprises entre 2006 et 2046, futur postérieur à 2026, sources en HTTPS, visites qui mènent à des pièces existantes ;
 - l’audio : quatre narrations par pièce, et chaque fichier déclaré existe ;
-- le site : ressources locales présentes, aucun appel à Internet pendant la visite, scripts syntaxiquement valides ;
+- le site : ressources locales présentes, casse exacte de chaque chemin (serveurs Linux), aucun appel à Internet pendant la visite, scripts syntaxiquement valides ;
 - la page autonome, synchronisée avec les sources ;
-- le serveur local : il sert la page et refuse de sortir du dossier du site.
+- le serveur local : il sert la page, renvoie la page 404 du musée et refuse de sortir du dossier du site.
 
 Pour vérifier seulement la synchronisation de la page autonome :
 
 ```sh
 npm run check
 ```
+
+## Déploiement sur Vercel
+
+Le dépôt est prêt pour Vercel : `vercel.json` publie le dossier `musee-2046/` tel quel, sans framework, après avoir lancé les tests (`npm test`), et ajoute des en-têtes de sécurité et de cache. Aucune variable d’environnement n’est nécessaire.
+
+| Réglage Vercel | Valeur |
+|---|---|
+| Framework Preset | Other |
+| Build Command | `npm test` (déjà dans `vercel.json`) |
+| Output Directory | `musee-2046` (déjà dans `vercel.json`) |
+| Install Command | par défaut |
+
+Les adresses inconnues affichent `musee-2046/404.html`.
 
 ## Contribuer
 

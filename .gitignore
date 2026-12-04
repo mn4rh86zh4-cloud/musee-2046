@@ -29,3 +29,6 @@ desktop.ini
 
 # Sujet officiel (non redistribué)
 *Sujet*.pdf
+
+# Vercel (lien local du projet)
+.vercel/

@@ -24,8 +24,9 @@ export function createSiteServer() {
     let stats;
     try { stats = file && statSync(file); } catch { stats = null; }
     if (!stats || !stats.isFile()) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Introuvable');
+      // Même comportement que Vercel : la page 404.html du site, avec le statut 404.
+      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+      createReadStream(join(ROOT, '404.html')).on('error', () => res.end('Introuvable')).pipe(res);
       return;
     }
     res.writeHead(200, { 'Content-Type': TYPES[extname(file).toLowerCase()] || 'application/octet-stream', 'Content-Length': stats.size });

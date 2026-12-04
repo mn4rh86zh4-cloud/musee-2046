@@ -671,6 +671,17 @@
       roof.beams.forEach((mesh,i)=>mesh.rotation.z=.14+i*.035+.017*Math.sin(S.time*.21+i));
     }
   }
+  function updateFutureWing(){
+    const roof=S.roof;
+    S.futureWing.forEach((material,hall)=>{
+      const works=roof.halls?.[hall]||[];
+      let sum=0;
+      for(const work of works)sum+=clamp(work.coherence,0,1);
+      const memory=works.length?sum/works.length:0;
+      material.emissive.copy(roof.cyan).lerp(roof.warm,memory);
+      material.emissiveIntensity=.6+1.4*memory;
+    });
+  }
   function architecture(){
     const group=new THREE.Group(), m=S.m;
     S.scene.add(group);
@@ -699,6 +710,12 @@
         box(group,m.brass,side*11.95,6.77,z,.4,.1,6.3);
       }
     }
+    // Aile du futur : deux filets lumineux par salle, qui passent du bleu à l’or à mesure qu’on archive ses souvenirs.
+    S.futureWing=[0,1,2,3].map(hall=>{
+      const material=new THREE.MeshStandardMaterial({color:0x10181a,emissive:0x64abb9,emissiveIntensity:.6,roughness:.45,metalness:.1});
+      for(const y of [2.1,5.9])box(S.scene,material,11.83,y,-hall*12,.06,.14,11.2);
+      return material;
+    });
     astralRoof();
     for(let j=0;j<20;j++){
       const a=j*TAU/20,x=12.7*Math.cos(a),z=12+12.7*Math.sin(a);
@@ -921,7 +938,7 @@
     }else{
       $('#rail-meta').textContent='Rotonde d’entrée   /   2006–2046';
       title.replaceChildren('Le Palais de la ',element('em','mémoire vivante'));
-      $('#rail-caption').textContent='Avancez d’un geste. À gauche, les archives de pierre. À droite, un avenir qui se recompose à votre passage.';
+      $('#rail-caption').textContent='Avancez d’un geste. À gauche, les archives de pierre. À droite, un avenir qui s’éclaire à mesure que vous l’archivez.';
     }
     $('#hud-status').textContent='Stabilité de 2046 · '+$('#mem-pill-value').textContent;
     for(const b of document.querySelectorAll('[data-station]')){
@@ -1295,6 +1312,7 @@
     S.dawnLight+=((dawn?1:0)-S.dawnLight)*(still?1:smooth(1.4,dt));
     for(const a of S.works)pose(a,S.time,dt,still);
     updateRoof(dt,still);
+    updateFutureWing();
     const lit=S.hover||S.focus||currentWork();
     const atmosphere=S.atmosphere, blend=still?1:smooth(1.1,dt);
     const era=S.focus || S.works[Math.max(0,Math.round(S.progress)-1)];
