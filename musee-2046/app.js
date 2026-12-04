@@ -836,7 +836,7 @@ Object.assign(    {
       card.innerHTML =
         '<div class="sp-art">' + blueprint(p.bp) + '</div>' +
         '<span class="sp-family">' + statusTag(p) + '</span>' +
-        '<div><h4 id="sp-t-' + p.id + '">' + p.titre + '</h4><p>' + p.accroche + '</p></div>' +
+        '<div><h3 id="sp-t-' + p.id + '">' + p.titre + '</h3><p>' + p.accroche + '</p></div>' +
         '<div class="cartel"><span class="cat-code">' + p.code + ', ' + p.annee + '</span></div>';
       var btn = el('button', { type: 'button', className: 'link-btn', text: 'Lire le cartel', 'aria-label': 'Lire le cartel : ' + p.titre });
       btn.addEventListener('click', function () {

@@ -1273,9 +1273,23 @@
       const contact=put(S.scene,new THREE.PlaneGeometry(4.8,4.8),dark,p.x,.054,p.z);contact.rotation.x=-Math.PI/2;
     });
   }
+  // Résolution adaptative : sur un appareil modeste, le palais perd un peu de netteté plutôt que sa fluidité.
+  function setRatio(ratio){S.ratio=ratio;S.renderer.setPixelRatio(ratio);resize();}
+  function adaptResolution(ms){
+    const cap=document.documentElement.dataset.eco==='on'?1:S.maxRatio;
+    if(S.ratio>cap){setRatio(cap);return;}
+    // Une pause (onglet masqué, chargement) ne dit rien de la puissance de l’appareil.
+    if(ms>1000)return;
+    S.frameMs+=(Math.min(ms,100)-S.frameMs)*.05;
+    S.slowFor=S.frameMs>24?S.slowFor+ms:0;
+    S.fastFor=S.frameMs<13?S.fastFor+ms:0;
+    if(S.slowFor>1500 && S.ratio>1){setRatio(Math.max(1,S.ratio-.25));S.slowFor=0;}
+    else if(S.fastFor>4000 && S.ratio<cap){setRatio(Math.min(cap,S.ratio+.25));S.fastFor=0;}
+  }
   function frame(now){
     raf=0;if(!running || !S || document.hidden)return;
-    const dt=clamp((now-S.last)/1000,0,.08);S.last=now;S.time+=dt;
+    const elapsed=now-S.last,dt=clamp(elapsed/1000,0,.08);S.last=now;S.time+=dt;
+    adaptResolution(elapsed);
     const still=!api().motionOK();
     if(!S.focus){
       if(S.glide){
@@ -1331,7 +1345,9 @@
     const canvas=$('#space-canvas');
     const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
     const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(49,1,.1,180);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.75));renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    // Les écrans tactiles très denses n’ont pas besoin de plus de 1,5 pixel par point pour rester nets.
+    const maxRatio=Math.min(window.devicePixelRatio||1,matchMedia('(pointer: coarse)').matches?1.5:1.75);
+    renderer.setPixelRatio(maxRatio);renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.05;scene.background=new THREE.Color(0x101d23);scene.fog=new THREE.FogExp2(0x18292b,.017);
     const env=new RoomEnvironment(),generator=new THREE.PMREMGenerator(renderer),environment=generator.fromScene(env,.05);
     scene.environment=environment.texture;scene.environmentIntensity=.55;generator.dispose();env.dispose();
@@ -1341,6 +1357,7 @@
     S={canvas,camera,controls,renderer,scene,environment,m:palette(),dawnLight:0,works:[],fields:[],abort:new AbortController(),
       nextPos:vector(),nextAim:vector(),
       inspectFrom:vector(),pointer:new THREE.Vector2(),ray:new THREE.Raycaster(),lightOffset:V(-2,5,2.5),
+      maxRatio,ratio:maxRatio,frameMs:16,slowFor:0,fastFor:0,
       hitMaterial:new THREE.MeshBasicMaterial({visible:false}),progress:0,goal:0,labelIndex:-1,focus:null,hover:null,drag:null,tour:null,time:0};
     S.zoomHint=element('div','Continuez à dézoomer pour revenir à la galerie');
     S.zoomHint.className='orbit-return-hint';
