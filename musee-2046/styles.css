@@ -49,6 +49,7 @@ html[data-size="xlarge"] { font-size: 137.5%; }
 [hidden] { display: none !important; }
 
 html {
+  overflow-x: clip;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 1rem);
   -webkit-text-size-adjust: 100%;
@@ -1005,13 +1006,15 @@ textarea.input { min-height: 120px; resize: vertical; line-height: 1.5; }
   margin: 0 0 0 auto;
   height: 100dvh;
   max-height: 100dvh;
-  width: min(420px, 100vw);
-  max-width: 100vw;
+  width: min(420px, 100%);
+  max-width: 100%;
   border-radius: 0;
   border-width: 0 0 0 1px;
 }
 .dlg-drawer[open] { animation: drawerIn 0.35s var(--ease); }
-@keyframes drawerIn { from { transform: translateX(40px); opacity: 0; } }
+/* Révélation par la droite sans jamais dépasser du bord : un débordement, même animé,
+   fait dézoomer iOS Safari, qui garde ensuite la page rétrécie. */
+@keyframes drawerIn { from { clip-path: inset(0 0 0 14%); opacity: 0; } }
 .dlg-drawer .dlg-inner { max-height: 100dvh; }
 .a11y-group { padding: 1.1rem 0; border-top: 1px solid var(--line-soft); }
 .a11y-group:first-of-type { border-top: 0; }
@@ -1629,6 +1632,16 @@ body,.site-header{background:var(--night)}
 .hero-grid{grid-template-columns:1fr;gap:1.4rem}.hero-moon{order:0;min-height:15rem;background-position:center 53%}.hero{padding-block:2rem}.hero h1{font-size:clamp(3.35rem,13vw,5rem)}.hero-kicker{margin-bottom:1rem}.hero-lede{margin-bottom:1rem}.hero-actions{gap:.45rem}.hero-actions .btn{font-size:.86rem;padding-inline:.7rem}
 .hud-bottom{left:.45rem;right:.45rem;bottom:max(.45rem,env(safe-area-inset-bottom));max-height:40dvh;overflow:auto}.hud-panel{padding:.45rem}.hud-row{gap:.35rem}.hud-row button,.hud-row select{min-height:44px}.hud-rooms{gap:.25rem}
 dialog[open],dialog.dlg-drawer[open],.tele{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:100%;max-height:65dvh;overflow:auto;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}dialog[open]:before,.tele:before{content:"";display:block;width:36px;height:4px;border-radius:5px;background:#bcb9a9;margin:10px auto}.tele .tele-scroll{overflow:visible}.space.has-tour .tele{max-height:32dvh}
+}
+
+/* Mobile : bords gauche et droit alignés sur la même gouttière, du bandeau au visuel. */
+@media (max-width: 767px) {
+  .header-inner { padding-left: var(--gutter); padding-right: calc(var(--gutter) + 44px + 0.5rem); }
+  .a11y-fab { right: var(--gutter); }
+  .hero-span { width: 100%; }
+  .hero-span .rule { max-width: none; }
+  .guide-option, .hero-actions, .hero-actions .btn, .hero-moon { width: 100%; box-sizing: border-box; }
+  .hero h1 { font-size: clamp(3.35rem, 15.5vw, 5rem); line-height: 0.92; }
 }
 html[data-contrast=high] .hero h1 em,html[data-contrast=high] .hero h1 .h1-small{color:white}
 html[data-contrast=high] .hero-moon .photo-credit{background:black;padding:.5rem}
