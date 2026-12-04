@@ -1,0 +1,7 @@
+# Fins de ligne LF partout : la page autonome est comparée octet par octet (npm run check).
+* text=auto eol=lf
+
+*.mp3 binary
+*.m4a binary
+*.webp binary
+*.png binary

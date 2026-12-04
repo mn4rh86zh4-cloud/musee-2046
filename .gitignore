@@ -1,0 +1,31 @@
+# Dépendances et caches
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets et configuration locale
+.env
+.env.*
+*.pem
+*.key
+
+# Journaux et fichiers temporaires
+*.log
+npm-debug.log*
+*.tmp
+*.bak
+*.orig
+*.original.js
+
+# Systèmes et éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+.claude/
+
+# Sujet officiel (non redistribué)
+*Sujet*.pdf

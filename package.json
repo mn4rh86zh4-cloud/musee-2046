@@ -1,0 +1,16 @@
+{
+  "name": "musee-2046",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Le Musée des Réussites de l'Humanité (2006–2046) · La Nuit de l'Info 2026",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "test": "node --test"
+  }
+}

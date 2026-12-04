@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Le Musée des Réussites de l'Humanité (2006–2046) · La Nuit de l'Info 2026</title>
+  <meta name="description" content="Revenus de 2046, nos souvenirs du futur s'effacent. Visitez le musée des réussites de l'humanité de 2006 à 2046 et archivez-les avant l'aube. Projet pour la 20e édition de La Nuit de l'Info.">
+  <meta name="theme-color" content="#070a1f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070a1f'/%3E%3Cpath d='M32 8a24 24 0 1 0 0 48a17 24 0 1 1 0-48z' fill='%23f5c451'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Three.js n'est téléchargé qu'à la première ouverture de l'espace 3D (import dynamique) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/build/three.module.js",
+        "three/addons/": "./vendor/examples/jsm/"
+      }
+    }
+  </script>
+  <script>
+    /* Préférences appliquées avant l'affichage pour éviter tout flash */
+    (function () {
+      try {
+        var p = JSON.parse(localStorage.getItem('musee2046.a11y') || '{}');
+        var h = document.documentElement;
+        if (p.contrast) h.dataset.contrast = 'high';
+        if (p.dys) h.dataset.dys = 'on';
+        if (p.eco) h.dataset.eco = 'on';
+        if (p.size && p.size !== 'normal') h.dataset.size = p.size;
+        if (p.motion === true || (p.motion !== false && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) h.dataset.motion = 'reduced';
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <!-- Ouverture : distorsion temporelle (sautable) -->
+  <div class="warp" id="warp" role="dialog" aria-modal="true" aria-labelledby="warp-title" hidden>
+    <h2 id="warp-title" class="sr-only">Ouverture : le voyage de 2026 à 2046</h2>
+    <div class="warp-inner">
+      <pre class="warp-log" id="warp-log" aria-hidden="true"></pre>
+      <div class="warp-year" id="warp-year" aria-hidden="true">2026</div>
+      <p class="warp-status" id="warp-status" aria-live="polite"></p>
+    </div>
+    <div class="warp-flash" id="warp-flash"></div>
+    <button type="button" class="warp-skip" id="warp-skip">Passer l'ouverture</button>
+  </div>
+
+  <div class="page" id="page">
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <button type="button" class="moon-badge" id="moon-badge" aria-label="20e édition de La Nuit de l'Info. Revenir en haut du musée.">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="17" fill="#1b2056" stroke="#f5c451" stroke-width="1"/>
+            <path id="badge-moon" fill="#f5c451" d=""/>
+          </svg>
+          <span class="mb-text">
+            <span class="mb-name">Musée des Réussites</span>
+            <span class="mb-sub">20e édition, nuit du 3 décembre 2026</span>
+          </span>
+        </button>
+
+        <nav class="main-nav" aria-label="Navigation du musée">
+          <ul>
+            <li><a href="#visites">Visites guidées</a></li>
+            <li><a href="#salles">Salles thématiques</a></li>
+            <li><a href="#collections">Collections insolites</a></li>
+            <li><a href="#expositions">Expositions</a></li>
+            <li><a href="#mur">Le mur</a></li>
+          </ul>
+        </nav>
+
+        <div class="view-switch" role="group" aria-label="Mode de visite">
+          <button type="button" data-view="2d" aria-pressed="true">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 8h8M6 11h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            Archive 2D
+          </button>
+          <button type="button" data-view="3d" aria-pressed="false">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3" fill="currentColor"/><ellipse cx="10" cy="10" rx="8" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.4" transform="rotate(-20 10 10)"/></svg>
+            Palais 3D
+          </button>
+        </div>
+
+        <a class="mem-pill" href="#ephemere" id="mem-pill">
+          <span class="mp-label">Stabilité de 2046</span>
+          <span class="mp-bar" aria-hidden="true"><i></i></span>
+          <span id="mem-pill-value">—</span>
+        </a>
+      </div>
+    </header>
+
+    <section class="space" id="space" aria-label="Le Palais de la mémoire vivante" hidden>
+      <canvas id="space-canvas" tabindex="0" aria-label="Parcours architectural. Balayez ou utilisez les flèches pour avancer. Entrée ouvre le cartel."></canvas>
+      <div class="palais-heading">
+        <p class="folio" id="rail-meta">Rotonde d’entrée · 2006–2046</p>
+        <h2 id="rail-title">Le Palais de la <em>mémoire vivante</em></h2>
+        <p id="rail-caption">Sous l’oculus, une nef de pierre et d’or s’ouvre sur les souvenirs de 2046.</p>
+      </div>
+      <div class="rail-note" id="hud-status"></div>
+      <p id="space-loading" role="status">Ouverture des verrières…</p>
+      <aside id="tele" class="inspection" aria-labelledby="tele-title" hidden>
+        <header><div><span class="folio" id="tele-code"></span><h2 id="tele-title" tabindex="-1"></h2></div><button id="tele-close" aria-label="Fermer le cartel">×</button></header>
+        <div class="inspection-tools"><button id="explode" aria-pressed="false">Vue éclatée</button><button id="snap">Stabiliser ce souvenir</button></div>
+        <div class="inspection-story" tabindex="0" aria-label="Contenu du cartel"><p><span class="status-tag" id="tele-status"></span></p><div id="tele-art"></div><p id="tele-story"></p><div class="mn-host" id="tele-audio"></div><h3 id="tele-why-title">Pourquoi c’est décisif</h3><p id="tele-why"></p><div id="tele-facts"></div><p id="tele-nuance"></p><h3>Comment les Nuitudiants peuvent le bâtir</h3><p id="tele-build"></p><div id="tele-sources"></div></div>
+        <div class="tele-step"><button id="tele-prev" aria-label="Œuvre précédente">← Précédente</button><span id="tele-count"></span><button id="tele-next" aria-label="Œuvre suivante">Suivante →</button></div>
+        <button id="return-rail">← &nbsp; Retour au parcours</button>
+      </aside>
+      <aside id="t3d" class="guide-note" aria-label="Visite guidée" hidden><span class="folio" id="t3d-steps"></span><strong id="t3d-title"></strong><span class="status-tag" id="t3d-status"></span><p id="t3d-text"></p><div class="mn-host" id="t3d-audio"></div><div class="guide-actions"><button id="guide-pause">Suspendre</button><button id="t3d-next">Étape suivante</button><button id="t3d-quit">Quitter</button></div></aside>
+      <nav class="rail-dock" aria-label="Parcours du palais">
+        <div class="rail-progress"><strong id="rail-count">Rotonde</strong><span id="rail-where">Entrée</span><span id="rail-upcoming"></span></div>
+        <div class="rail-stations" aria-label="Aller à une œuvre" id="stations"></div>
+        <div class="rail-controls"><div id="hud-rooms" aria-label="Salles thématiques"></div><div class="rail-step"><button id="prev" aria-label="Œuvre précédente">←</button><button id="inspect">Inspecter</button><button id="next" aria-label="Œuvre suivante">→</button></div>
+        <div class="rail-menu"><button id="plan-open">Plan</button><button id="hud-tour">Visites guidées</button><button id="hud-engrave">Graver</button><button id="hud-sound" data-son="mute">Couper le son</button></div></div>
+      </nav>
+    </section>
+
+    <main id="contenu" tabindex="-1">
+      <noscript><p class="noscript-note wrap">Ce musée a besoin de JavaScript pour ouvrir ses salles interactives. Le récit et les textes restent lisibles ci-dessous.</p></noscript>
+      <!-- Héros -->
+      <section class="hero" id="accueil" aria-labelledby="hero-title">
+        <div class="wrap hero-grid">
+          <div class="hero-text">
+            <p class="hero-kicker">La Nuit de l’Info &nbsp; / &nbsp; 20ᵉ édition</p>
+            <h1 id="hero-title">
+              <span class="h1-small">Le Musée des</span>
+              <span class="h1-line">Réussites <em>de l’Humanité</em></span>
+            </h1>
+            <p class="hero-span" aria-label="De 2006 à 2046">
+              <span>2006</span><span class="rule" aria-hidden="true"></span><span class="y-future">2046</span>
+            </p>
+            <p class="hero-lede">
+              En <strong>2046</strong>, quelqu’un a laissé la lumière allumée. Nous en sommes revenus avec six souvenirs. Déjà leurs contours tremblent. Entrez, prêtez l’oreille : <strong>ce que vous retiendrez du futur</strong> passera la nuit.
+            </p>
+            <div class="guide-option"><label><input class="guide-opt" type="checkbox"> Activer l’audioguide pour les visites guidées</label></div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-gold" id="enter">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11z" fill="currentColor"/></svg>
+                Entrer dans le palais 3D
+              </button>
+              <a class="btn" href="#collections">Parcourir les archives</a>
+            </div>
+          </div>
+
+          <figure class="hero-moon" id="hero-moon"><div class="photo-credit">Vue intérieure &nbsp; / &nbsp; Grand Palais nocturne</div>
+            <svg class="moon-big" viewBox="0 0 400 400" role="img" aria-labelledby="moon-title">
+              <title id="moon-title">La lune de la mémoire : plus elle est pleine, plus les souvenirs de 2046 sont stables.</title>
+              <defs>
+                <radialGradient id="mg-glow" cx="50%" cy="50%" r="50%">
+                  <stop offset="55%" stop-color="#f5c451" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#f5c451" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="mg-lit" cx="38%" cy="34%" r="75%">
+                  <stop offset="0%" stop-color="#fff3cf"/>
+                  <stop offset="55%" stop-color="#f5c451"/>
+                  <stop offset="100%" stop-color="#b9862a"/>
+                </radialGradient>
+                <clipPath id="mg-clip"><path id="moon-lit-clip" d=""/></clipPath>
+              </defs>
+              <circle class="moon-glow" cx="200" cy="200" r="198" fill="url(#mg-glow)"/>
+              <g id="moon-orbit" fill="none" stroke="#38bdf8" stroke-opacity="0.35">
+                <circle cx="200" cy="200" r="178" stroke-dasharray="2 9"/>
+              </g>
+              <circle cx="200" cy="200" r="140" fill="#141a4a" stroke="#f5c451" stroke-opacity="0.35"/>
+              <path class="moon-lit" id="moon-lit" d="" fill="url(#mg-lit)"/>
+              <g id="moon-craters" clip-path="url(#mg-clip)" fill="#8a6216" fill-opacity="0.28"></g>
+              <g id="moon-ticks"></g>
+            </svg>
+            <figcaption class="moon-caption">
+              <span class="mc-value" id="moon-value">—</span>
+              <span class="mc-label">Stabilité de la mémoire de 2046</span>
+              <span class="mc-hint">Chaque souvenir archivé fait grandir la lune.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Le récit -->
+      <section class="section" id="recit" aria-labelledby="recit-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="recit-title">Ce qui s'est passé cette nuit</h2>
+            <p>Trois instants, dans l'ordre où nous les avons vécus. Le musée commence là où la mémoire flanche.</p>
+          </div>
+          <ol class="prologue">
+            <li>
+              <span class="pro-year">2026</span>
+              <h3>Une invite au hasard</h3>
+              <p>Vers 3 h du matin, une équipe épuisée tape une phrase dans une IA obscure, juste pour voir. La machine répond par un horodatage impossible.</p>
+            </li>
+            <li>
+              <span class="pro-year is-future">2046</span>
+              <h3>Le monde a tenu</h3>
+              <p>Canicules, pénuries, doutes : tout y était. Mais des savants un peu fous, des inventeurs têtus, des collectifs passionnés et quelques hasards heureux avaient changé la donne.</p>
+            </li>
+            <li>
+              <span class="pro-year">2026</span>
+              <h3>Le retour, et l'oubli</h3>
+              <p>Ramenés d'un coup dans la salle de code, nous perdons les détails minute après minute. Il faut tout consigner avant que le soleil se lève.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Pilier 1 : Visites guidées -->
+      <section class="section" id="visites" aria-labelledby="visites-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="visites-title"><span class="pillar">Visites guidées</span>Laissez Mnémo vous montrer le chemin</h2>
+            <p>Mnémo, conservatrice de garde cette nuit, éclaire les salles une à une. Avancez avec les flèches du clavier, quittez avec Échap.</p>
+          </div>
+          <label class="guide-option"><input class="guide-opt" type="checkbox"> Écouter chaque étape de la visite</label>
+          <ul class="tickets" role="list" id="tickets"></ul>
+        </div>
+      </section>
+
+      <!-- Pilier 2 : Salles thématiques -->
+      <section class="section" id="salles" aria-labelledby="salles-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="salles-title"><span class="pillar">Salles thématiques</span>Une rotonde, quatre ailes</h2>
+            <p>Choisissez une aile sur le plan ou dans la liste. Chaque salle mêle archives vérifiées de 2006–2026 et souvenirs rapportés de 2046.</p>
+          </div>
+          <div class="rooms">
+            <div class="plan-wrap">
+              <svg class="plan" id="plan" viewBox="0 0 400 400" aria-hidden="true"></svg>
+            </div>
+            <div>
+              <div class="room-tabs" id="room-tabs" role="group" aria-label="Choisir une salle"></div>
+              <div class="room-panel" id="room-panel" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pilier 3 : Collections insolites -->
+      <section class="section" id="collections" aria-labelledby="collections-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="collections-title"><span class="pillar">Collections insolites</span>Le cabinet des curiosités</h2>
+            <p>Des lunettes qui parlent au dos, une roche qui retient le carbone, un cristal qui recueille la rosée. Les grandes avancées naissent parfois là où personne ne regarde.</p>
+          </div>
+          <div class="filters" id="filters" role="group" aria-label="Filtrer les curiosités"></div>
+          <ul class="specimens" id="specimens"></ul>
+        </div>
+      </section>
+
+      <!-- Pilier 4 : Expositions permanentes & éphémères -->
+      <section class="section" id="expositions" aria-labelledby="expo-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="expo-title"><span class="pillar">Expositions permanentes et éphémères</span>Ce que nous savons, ce dont nous nous souvenons</h2>
+            <p>L'exposition permanente rassemble des faits vérifiés. L'exposition éphémère montre ce que nous avons vu en 2046 : elle disparaît si personne ne l'archive.</p>
+          </div>
+
+          <div class="expo-sub" id="permanente">
+            <h3>Exposition Permanente — Le Passé Documenté (2006–2026)</h3>
+            <p>Six jalons documentés, rangés par date. Ils ne bougeront pas.</p>
+          </div>
+          <ol class="frise" id="frise"></ol>
+
+          <div class="expo-sub" id="ephemere">
+            <h3>Exposition Éphémère — Les Souvenirs du Futur (2026–2046)</h3>
+            <p>Six souvenirs encore flous. Chacun s'appuie sur un projet bien réel en 2026.</p>
+          </div>
+          <div class="ephemere-intro">
+            <p>Pendant la visite, chaque souvenir non archivé perd environ un point de netteté par minute, sans jamais descendre sous 12 %. Rien ne s’efface pendant que vous lisez un cartel ou suivez une visite, ni quand la page est fermée. Choisissez « Stabiliser ce souvenir » pour l’archiver. Ce navigateur conserve vos archives et la netteté ; « Oublier mes archives », en bas de page, les remet à zéro et peut être annulé.</p>
+            <div class="gauge" aria-hidden="true">
+              <span id="gauge-label">Stabilité moyenne : —</span>
+              <span class="gauge-track"><i id="gauge-fill"></i></span>
+            </div>
+          </div>
+          <ul class="holos" id="holos"></ul>
+        </div>
+      </section>
+
+      <!-- Mur participatif -->
+      <section class="section" id="mur" aria-labelledby="mur-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="mur-title"><span class="pillar">Mur participatif</span>Les souvenirs du futur des visiteurs</h2>
+            <p>Vous aussi, vous avez entrevu 2046. Gravez ce que vous y avez vu. Vos plaques restent dans ce navigateur.</p>
+          </div>
+          <div class="wall-head">
+            <p id="wall-count" aria-live="polite"></p>
+            <button type="button" class="btn btn-gold" id="open-engrave">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z M14 6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              Graver un souvenir du futur
+            </button>
+          </div>
+          <ul class="plaques" id="plaques"></ul>
+        </div>
+      </section>
+    </main>
+
+    <section class="section references" id="references" aria-labelledby="ref-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="ref-title">Sources et références</h2>
+          <p>« Documenté » renvoie à des publications consultables. « Projection » est une fiction située en 2046 : ses sources ne portent que sur ce qui existait en 2026.</p>
+        </div>
+        <div id="references-list"></div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <p>Le Musée des Réussites de l'Humanité, projet réalisé pour la 20e édition de La Nuit de l'Info, la nuit du 3 au 4 décembre 2026.</p>
+          <p>L'exposition permanente et les collections s'appuient sur des faits publiés. Les souvenirs de 2046 sont des projections construites à partir de projets réels en 2026, et présentés comme tels. Toutes les illustrations sont dessinées par le code de la page : aucune image externe.</p>
+        </div>
+        <div class="footer-actions">
+          <button type="button" class="btn btn-quiet" id="replay-warp">Rejouer l'ouverture</button>
+          <button type="button" class="btn btn-quiet" id="preview-dawn">Aperçu de l’aube</button>
+          <button type="button" class="btn btn-quiet" id="reset-archive">Oublier mes archives</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Bouton du tiroir d'accessibilité -->
+  <button type="button" class="a11y-fab" id="a11y-open" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2" fill="currentColor"/><path d="M4 8.5c2.6.8 5.3 1.2 8 1.2s5.4-.4 8-1.2M12 9.7V15m0 0-3 6m3-6 3 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span class="fab-text">Accessibilité</span>
+  </button>
+
+  <!-- Fiche d'œuvre -->
+  <dialog id="dawn" aria-labelledby="dawn-title"><div class="dlg-inner">
+    <div class="dlg-head"><div><span class="folio">Acte III · Grand Palais</span><h2 id="dawn-title">L’Aube de 2046</h2></div><button class="icon-btn" data-close aria-label="Fermer le certificat">×</button></div>
+    <p id="dawn-story"></p><canvas id="certificate" width="1440" height="900" role="img" aria-label="Certificat de Gardien de la Mémoire — Nuit de l’Info 2026"></canvas>
+    <a id="dawn-download" class="btn btn-gold" download="Gardien-de-la-Memoire-2046.png">Télécharger le certificat</a>
+  </div></dialog>
+  <dialog id="plan-dialog" aria-labelledby="plan-title"><div class="dlg-inner"><div class="dlg-head"><h2 id="plan-title">Plan du palais</h2><button data-close class="icon-btn" aria-label="Fermer le plan">×</button></div><p>Chaque salle traverse deux époques. Choisissez un socle pour le rejoindre.</p><div class="palace-map" id="palace-map"></div><button class="btn" id="home-rail">Revenir à la rotonde</button></div></dialog>
+  <dialog id="guide-dialog" aria-labelledby="guide-title"><div class="dlg-inner"><div class="dlg-head"><h2 id="guide-title">Le Guide temporel</h2><button data-close class="icon-btn" aria-label="Fermer les visites">×</button></div><label class="guide-option"><input class="guide-opt" type="checkbox"> Écouter Mnémo à chaque étape</label><div id="guided-routes"></div></div></dialog>
+  <dialog id="dlg-fiche" aria-labelledby="fiche-title">
+    <div class="dlg-inner fiche" id="fiche-body"></div>
+  </dialog>
+
+  <!-- Graver un souvenir -->
+  <dialog id="dlg-engrave" aria-labelledby="engrave-title">
+    <div class="dlg-inner">
+      <div class="dlg-head">
+        <h2 id="engrave-title">Graver un souvenir du futur</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Fermer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form class="form" id="engrave-form" novalidate>
+        <div class="field">
+          <label for="eg-text">Ce que vous avez vu en 2046</label>
+          <span class="hint" id="eg-text-hint">Une phrase suffit. Entre 10 et 180 caractères.</span>
+          <textarea class="input" id="eg-text" name="text" maxlength="180" required aria-describedby="eg-text-hint eg-text-error eg-count"></textarea>
+          <span class="counter" id="eg-count" aria-live="off">0 / 180</span>
+          <p class="field-error" id="eg-text-error" hidden></p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="eg-year">Année du souvenir</label>
+            <select class="input" id="eg-year" name="year"></select>
+          </div>
+          <div class="field">
+            <label for="eg-name">Signature (facultative)</label>
+            <input class="input" id="eg-name" name="name" type="text" maxlength="40" autocomplete="nickname">
+          </div>
+        </div>
+        <div class="fiche-actions">
+          <button type="submit" class="btn btn-gold">Graver la plaque</button>
+          <button type="button" class="btn btn-quiet" data-close>Annuler</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Terminal de l'IA obscure (easter egg) -->
+  <dialog id="dlg-terminal" class="dlg-terminal" aria-labelledby="term-title">
+    <div class="dlg-inner">
+      <div class="dlg-head">
+        <div>
+          <span class="cat-code">Requête 0x7E6, accès non répertorié</span>
+          <h2 id="term-title">Terminal de l'IA obscure</h2>
+        </div>
+        <button type="button" class="icon-btn" data-close aria-label="Fermer le terminal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="term-screen" id="term-screen" role="log" aria-live="polite" tabindex="0"></div>
+      <form class="term-form" id="term-form">
+        <label for="term-input" class="sr-only">Commande à envoyer à l'IA</label>
+        <input class="input" id="term-input" type="text" autocomplete="off" spellcheck="false" placeholder="Tapez « aide »">
+        <button type="submit" class="btn btn-holo">Envoyer</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Tiroir d'accessibilité -->
+  <dialog id="dlg-a11y" class="dlg-drawer" aria-labelledby="a11y-title">
+    <div class="dlg-inner">
+      <div class="dlg-head">
+        <h2 id="a11y-title">Ouvert à toutes et tous</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Fermer les réglages d'accessibilité">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="hint" style="margin:0 0 0.5rem;color:var(--muted)">Vos réglages sont gardés dans ce navigateur.</p>
+
+      <div class="a11y-group">
+        <div class="a11y-row">
+          <span class="lbl" id="lbl-contrast"><strong>Contraste élevé</strong><span>Fond noir, texte blanc, ciel masqué.</span></span>
+          <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="lbl-contrast" data-pref="contrast"></button>
+        </div>
+      </div>
+      <div class="a11y-group">
+        <div class="a11y-row">
+          <span class="lbl" id="lbl-dys"><strong>Mode dyslexie, lecture facile</strong><span>Police aux lettres bien distinctes, espacements élargis.</span></span>
+          <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="lbl-dys" data-pref="dys"></button>
+        </div>
+      </div>
+      <div class="a11y-group">
+        <span class="lbl" id="lbl-size"><strong>Taille du texte</strong></span>
+        <div class="size-group" role="group" aria-labelledby="lbl-size">
+          <button type="button" class="chip" data-size="small" aria-label="Texte plus petit">A−</button>
+          <button type="button" class="chip" data-size="normal" aria-label="Texte normal">A</button>
+          <button type="button" class="chip" data-size="large" aria-label="Texte plus grand">A+</button>
+          <button type="button" class="chip" data-size="xlarge" aria-label="Texte très grand">A++</button>
+        </div>
+      </div>
+      <div class="a11y-group">
+        <div class="a11y-row">
+          <span class="lbl" id="lbl-motion"><strong>Réduire les animations</strong><span>Plus d'ouverture animée, de scintillement ni d'inclinaison.</span></span>
+          <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="lbl-motion" data-pref="motion"></button>
+        </div>
+      </div>
+      <div class="a11y-group">
+        <div class="a11y-row">
+          <span class="lbl" id="lbl-eco"><strong>Mode éco-frugal</strong><span>Coupe le ciel animé, les flous et toutes les animations pour économiser batterie et processeur.</span></span>
+          <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="lbl-eco" data-pref="eco"></button>
+        </div>
+      </div>
+      <div class="a11y-group">
+        <div class="a11y-row">
+          <span class="lbl" id="lbl-mute"><strong>Couper tout le son</strong><span>Narration, carillon et ambiance.</span></span>
+          <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="lbl-mute" data-son="muted-switch"></button>
+        </div>
+        <label class="son-volume"><strong>Volume</strong><input type="range" min="0" max="100" step="5" data-son="volume"></label>
+        <div class="a11y-row">
+          <span class="lbl" id="lbl-amb"><strong>Ambiance du palais 3D</strong><span>Quelques notes discrètes. Muette si les animations sont réduites ou en mode éco.</span></span>
+          <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="lbl-amb" data-son="ambiance"></button>
+        </div>
+      </div>
+      <div class="a11y-group">
+        <button type="button" class="btn btn-quiet" id="a11y-reset">Rétablir les réglages par défaut</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Visite guidée -->
+  <div class="tour-hole" id="tour-hole" hidden></div>
+  <div class="tour-card" id="tour-card" role="dialog" aria-modal="false" aria-labelledby="tour-title" hidden>
+    <div class="tc-guide">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" fill="#10143a" stroke="#f5c451"/>
+        <path d="M24 9a15 15 0 1 0 0 30a10 15 0 1 1 0-30z" fill="#f5c451"/>
+        <circle cx="31" cy="20" r="1.6" fill="#38bdf8"/>
+      </svg>
+      <span class="tc-name"><strong>Mnémo</strong><span id="tour-name">Conservatrice de garde</span></span>
+    </div>
+    <span class="tour-steps" id="tour-steps"></span>
+    <h2 id="tour-title" tabindex="-1"></h2>
+    <div id="tour-status"></div>
+    <p id="tour-text"></p>
+    <div class="mn-host" id="tour-audio"></div>
+    <div class="tour-nav">
+      <button type="button" class="btn btn-quiet" id="tour-quit">Quitter la visite</button>
+      <div class="tn-right">
+        <button type="button" class="btn" id="tour-prev">Précédent</button>
+        <button type="button" class="btn btn-gold" id="tour-next">Suivant</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+  <div class="sr-only" id="announcer" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="sources.js"></script>
+  <script src="audio/manifest.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+  <script src="museum3d.js"></script>
+</body>
+</html>
