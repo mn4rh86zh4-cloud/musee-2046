@@ -137,7 +137,18 @@ Toute nouvelle pièce documentée doit citer au moins une source vérifiable. To
 
 ## Équipe et crédits
 
-Projet réalisé pendant La Nuit de l’Info 2026, 20ᵉ édition.
+Projet réalisé pendant La Nuit de l’Info 2026, 20ᵉ édition, par :
+
+- **Chighaly Khairy** (chef d’équipe)
+- Ahmed Med Mahmoud Lefdhil
+- Aly Mohamed Med Aly
+- Beyrouk Hbib
+- Mohamed Ould Abdallahi
+- Mohameden El Yedaly
+- Moustapha Bechir
+- مصطفى فاضل
+
+Crédits :
 
 - Three.js © 2010–2024 three.js authors, licence MIT (`musee-2046/vendor/LICENSE`).
 - Les sources de chaque cartel sont listées dans `musee-2046/sources.js` et affichées dans le musée.
