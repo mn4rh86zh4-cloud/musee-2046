@@ -1652,7 +1652,7 @@ html[data-contrast=high] .hero-moon .photo-credit{background:black;padding:.5rem
 /* Palais de la mémoire vivante */
 .space{inset:var(--hud-top,64px) 0 0;background:#0e1c20;touch-action:auto;isolation:isolate}
 #space-canvas{touch-action:none}
-.space:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,15,17,.78),rgba(5,15,16,.36) 29%,transparent 55%),linear-gradient(0deg,rgba(6,13,13,.65),transparent 25%)}
+.space:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,15,17,.66),rgba(5,15,16,.26) 29%,transparent 50%),linear-gradient(0deg,rgba(6,13,13,.65),transparent 25%)}
 .space.is-inspecting:after{background:linear-gradient(0deg,#07100d33,transparent 20%)}
 .space [hidden]{display:none!important}
 .is-3d .main-nav{display:none}.is-3d .view-switch{margin-left:auto}.is-3d .mem-pill{margin-inline:1rem 0}.is-3d .mem-pill .mp-label{display:inline}

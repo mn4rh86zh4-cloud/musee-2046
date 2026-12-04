@@ -262,7 +262,9 @@
   const roomNames = ['Génie & invention', 'Le vivant', 'Les collectifs', 'Les hasards heureux'];
   const shortTitles = {jwst:'Les miroirs de Webb', artha:'Voir avec le dos', lisa:'Écouter l’espace', ocean:'Le fleuve filtré', eau:'Boire l’air', basalte:'Le souffle du basalte', off:'La table citoyenne', vaccin:'Un vaccin sur mesure', ia:'La puce frugale', crispr:'Les ciseaux du vivant', petase:'La seconde vie du plastique', fusion:'Le feu captif'};
   const inspectRadius = 3.95, hintRadius = 4.1, returnRadius = 4.9;
-  const vault = { spring: 7.36, crown: 13.56, west: 8.9, east: 10.3,
+  // Une seule nef, symétrique par rapport à x = 0 : chaque côté repose sur la même colonnade.
+  const nave = { inner: 8.9, outer: 11.65, capital: 7.45, foot: 7.91 };
+  const vault = { spring: 7.36, crown: 13.56, span: nave.inner,
     firstBay: 16, bayPitch: 6.2, bays: 10, domeZ: 12, domeRadius: 12.8, domeBase: 6.8, domeRise: 8.32 };
   const stationOrder = ['jwst','artha','ocean','off','crispr','petase','fusion','ia','vaccin','basalte','eau','lisa'];
   const sign = a => a.future || a.visitor ? 1 : -1;
@@ -471,7 +473,7 @@
       obj.rotation.x=Math.PI/2;return obj;
     }
     function point(side,t,z,rise=0){
-      const foot=side<0?7.91:7.02, span=side<0?vault.west:vault.east;
+      const foot=nave.foot, span=vault.span;
       return V(side*(span+.48*rise)*Math.cos(t),foot+(vault.crown-foot+rise)*Math.sin(t),z);
     }
     const halfPi=Math.PI/2;
@@ -513,29 +515,27 @@
       g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
       g.setIndex(indices);g.computeVertexNormals();frame.add(new THREE.Mesh(g,bronze));
     }
-    // Two parallel capital lines on the west aisle and the reconstructed east gallery.
-    for(const x of [-11.65,-vault.west,vault.east]){
-      const y=x>0?6.46:7.45, mid=-15, length=71;
+    // Entablement et treillis en zigzag posés sur les chapiteaux des deux colonnades, de chaque côté.
+    for(const side of [-1,1])for(const x of [side*nave.outer,side*nave.inner]){
+      const y=nave.capital, mid=-15, length=71;
       box(frame,bronze,x,y+.03,mid,1.15,.14,length);
       box(frame,stone,x,y+.23,mid,1.03,.34,length);
       box(frame,gold,x,y+.42,mid,1.3,.09,length);
       box(frame,stone,x,y+.51,mid,1.45,.13,length);
       box(frame,gold,x,y+.60,mid,1.38,.047,length);
       for(let z=-49.9;z<20.4;z+=.79){
-        const face=x+(x<0?.524:-.524);
+        const face=x-Math.sign(x)*.524;
         rod(V(face,y+.1,z-.29),V(face,y+.35,z),.023,gold);
         rod(V(face,y+.35,z),V(face,y+.1,z+.29),.023,gold);
       }
     }
-    box(frame,stone,-10.28,7.99,-15,2.75,.2,71);
+    for(const side of [-1,1])box(frame,stone,side*(nave.inner+nave.outer)/2,nave.capital+.54,-15,nave.outer-nave.inner+.1,.2,71);
     function bracket(side,z){
-      const x=side<0?-vault.west:vault.east,y=side<0?7.45:6.46;
+      const x=side*nave.inner,y=nave.capital;
       cylinder(frame,gold,x,y+.29,z,.77,.45,.56,8);
       box(frame,bronze,x,y+.58,z,1.4,.16,1.15);
       cylinder(frame,gold,x,y+.73,z,.52,.68,.24,8);
     }
-    // East corbels also pick up the original future piers, whose spacing follows the exhibits.
-    for(const piece of api().pieces.filter(p=>p.kind==='ephemere'))bracket(1,positionFor(piece).z);
     const crossing=5, centerZ=(bays[crossing]+bays[crossing+1])/2;
     for(let bay=0;bay<bays.length;bay++){
       const z=bays[bay],back=bays[bay+1],central=bay===crossing;
@@ -694,7 +694,7 @@
     for(const side of [-1,1])box(group,m.stone,side*12.2,4.8,-15,.65,9.6,70);
     for(let i=0;i<=vault.bays;i++){
       const z=vault.firstBay-i*vault.bayPitch;
-      for(const x of [-11.65,-8.9,8.9,11.65]){
+      for(const side of [-1,1])for(const x of [side*nave.outer,side*nave.inner]){
         box(group,m.black,x,.28,z,1.24,.56,1.24);
         cylinder(group,m.brass,x,.65,z,.58,.64,.18);
         cylinder(group,m.stone,x,3.8,z,.4,.54,6.2,20);
@@ -854,7 +854,8 @@
   }
 
   function buildRail(){
-    const positions=[V(-1.7,3.1,16.7)],aims=[V(-1,3.6,-8)];
+    // La rotonde est vue depuis l’axe de la nef : les deux colonnades se répondent.
+    const positions=[V(0,3.1,16.7)],aims=[V(0,3.6,-8)];
     S.works.forEach(a=>{
       const p=a.root.position,s=sign(a);
       positions.push(V(s*1.3,2.55,p.z+4.6));
